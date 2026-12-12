@@ -58,7 +58,7 @@ function Register() {
         <div className="register-brand">ResumeAI</div>
 
         <div className="register-heading">
-          <h1>Create your account</h1>
+          <h1>Create your account here</h1>
           <p>Build Your Professional Future With AI.</p>
         </div>
 
