@@ -14,6 +14,7 @@ function Login() {
     e.preventDefault();
     setError("");
     setLoading(true);
+    
 
     try {
       const response = await axios.post(
@@ -51,7 +52,7 @@ function Login() {
     <div className="login-page">
       <form className="login-card" onSubmit={handleLogin}>
         <h1>Welcome Back</h1>
-        <p>Sign in to your AI Resume Builder account.</p>
+        <p>Sign in to your AI Based Resume Builder account.</p>
 
         <label>Email</label>
         <input
