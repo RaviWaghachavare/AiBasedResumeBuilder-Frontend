@@ -111,7 +111,7 @@ function AdminDashboard() {
             </div>
 
             <div className="stat-card">
-              <span>Total API Hits</span>
+              <span>Total API Hits.</span>
               <h2>{stats.totalApiHits}</h2>
               <p>Recorded API requests</p>
             </div>
