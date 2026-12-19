@@ -68,7 +68,7 @@ function Register() {
             id="username"
             name="username"
             type="text"
-            placeholder="Enter your full name"
+            placeholder="Enter your full name here"
             value={form.username}
             onChange={handleChange}
             required
