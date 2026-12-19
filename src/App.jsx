@@ -1,24 +1,69 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate
+} from "react-router-dom";
+
 import Register from "./pages/Register.jsx";
 import Login from "./pages/Login.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
+import AdminDashboard from "./pages/AdminDashboard.jsx";
 
 function ProtectedRoute({ children }) {
-  const token = localStorage.getItem("token");
 
-  return token ? children : <Navigate to="/login" replace />;
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
+
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (role === "ADMIN") {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+
+  return children;
+}
+
+function AdminRoute({ children }) {
+
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
+
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (role !== "ADMIN") {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
 }
 
 function PublicRoute({ children }) {
-  const token = localStorage.getItem("token");
 
-  return token ? <Navigate to="/dashboard" replace /> : children;
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
+
+  if (!token) {
+    return children;
+  }
+
+  return (
+    <Navigate
+      to={role === "ADMIN" ? "/admin/dashboard" : "/dashboard"}
+      replace
+    />
+  );
 }
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
+
         <Route
           path="/login"
           element={
@@ -26,16 +71,8 @@ function App() {
               <Login />
             </PublicRoute>
           }
-        />  
-
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
         />
+
         <Route
           path="/register"
           element={
@@ -45,9 +82,34 @@ function App() {
           }
         />
 
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
 
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <AdminRoute>
+              <AdminDashboard />
+            </AdminRoute>
+          }
+        />
+
+        <Route
+          path="/"
+          element={<Navigate to="/dashboard" replace />}
+        />
+
+        <Route
+          path="*"
+          element={<Navigate to="/dashboard" replace />}
+        />
+
       </Routes>
     </BrowserRouter>
   );

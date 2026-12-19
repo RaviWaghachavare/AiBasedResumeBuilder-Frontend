@@ -7,9 +7,11 @@ function Dashboard() {
   const [showMenu, setShowMenu] = useState(false);
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    navigate("/login", { replace: true });
-  };
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
+
+  navigate("/login", { replace: true });
+};
 
   return (
     <div className="dashboard">
