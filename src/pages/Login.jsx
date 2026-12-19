@@ -1,7 +1,7 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useState } from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
+
 function Login() {
 
   const navigate = useNavigate();
@@ -14,7 +14,6 @@ function Login() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    
 
     try {
       const response = await axios.post(
@@ -25,24 +24,33 @@ function Login() {
         }
       );
 
-      console.log("LOGIN STATUS:", response.status);
-      console.log("LOGIN RESPONSE:", response.data);
-
       const token = response.data.accessToken;
-      localStorage.setItem("token", token);
+      const role = response.data.role;
 
-      //alert("Login successful!");
-      navigate("/dashboard");
-      console.log("Login successful");
+      if (!token || !["ADMIN", "USER"].includes(role)) {
+        throw new Error("Invalid login response");
+      }
+
+      localStorage.setItem("token", token);
+      localStorage.setItem("role", role);
+
+      // Role-based redirection
+      if (role === "ADMIN") {
+        navigate("/admin/dashboard", { replace: true });
+      } else {
+        navigate("/dashboard", { replace: true });
+      }
+
     } catch (err) {
+
       console.log("ERROR STATUS:", err.response?.status);
-      console.log("ERROR RESPONSE:", err.response?.data);
       console.log("ERROR MESSAGE:", err.message);
 
       setError(
         err.response?.data?.message ||
-        "Login failed! Check browser console."
+        "Login failed! Please try again."
       );
+
     } finally {
       setLoading(false);
     }
@@ -52,9 +60,13 @@ function Login() {
     <div className="login-page">
       <form className="login-card" onSubmit={handleLogin}>
         <h1>Welcome Back</h1>
-        <p>Sign in to your AI Based Resume Builder account.</p>
+
+        <p>
+          Sign in to your AI Based Resume Builder account.
+        </p>
 
         <label>Email</label>
+
         <input
           type="email"
           placeholder="Enter your email"
@@ -64,6 +76,7 @@ function Login() {
         />
 
         <label>Password</label>
+
         <input
           type="password"
           placeholder="Enter your password"
@@ -77,12 +90,13 @@ function Login() {
         <button type="submit" disabled={loading}>
           {loading ? "Signing in..." : "Sign In"}
         </button>
+
         <p className="register-footer">
-  Don't have an account?{" "}
-  <Link to="/register">Create account</Link>
-</p>
+          Don't have an account?{" "}
+          <Link to="/register">Create account</Link>
+        </p>
+
       </form>
-      
     </div>
   );
 }
